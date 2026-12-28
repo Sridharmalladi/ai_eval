@@ -62,7 +62,7 @@ def main():
     logs.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
         temporary = stack.enter_context(
-            tempfile.TemporaryDirectory(prefix="ai-eval-ci-")
+            tempfile.TemporaryDirectory(prefix="ai_eval-ci-")
         )
         env = {
             **os.environ,

@@ -34,12 +34,15 @@ def redact_value(value):
 def router(store, settings):
     api = APIRouter(prefix="/api/v1/knowledge", tags=["Knowledge evaluations"])
 
-    def authorized(token: str | None):
+    def authorized(authorization: str | None):
         expected = settings.ingest_token.get_secret_value()
         if not expected:
             raise HTTPException(
                 503, "Configure INGEST_TOKEN before production ingestion"
             )
+        scheme, _, token = (authorization or "").partition(" ")
+        if scheme.lower() != "bearer":
+            raise HTTPException(401, "Bearer token required")
         if not token or not hmac.compare_digest(token, expected):
             raise HTTPException(401, "Invalid ingestion token")
 
@@ -64,9 +67,9 @@ def router(store, settings):
 
     @api.post("/ingest", status_code=201)
     def ingest(
-        request: EvaluationRequest, x_ai_eval_token: str | None = Header(default=None)
+        request: EvaluationRequest, authorization: str | None = Header(default=None)
     ):
-        authorized(x_ai_eval_token)
+        authorized(authorization)
         if request.run.mode != "production":
             raise HTTPException(
                 422, "Only production runs belong on the ingestion endpoint"
@@ -79,8 +82,8 @@ def router(store, settings):
         return store.save_knowledge_event(sanitized)
 
     @api.get("/monitor")
-    def monitor(x_ai_eval_token: str | None = Header(default=None)):
-        authorized(x_ai_eval_token)
+    def monitor(authorization: str | None = Header(default=None)):
+        authorized(authorization)
         rows = store.list_knowledge_events()
         counts = {"pass": 0, "fail": 0, "error": 0, "skipped": 0}
         latencies = []

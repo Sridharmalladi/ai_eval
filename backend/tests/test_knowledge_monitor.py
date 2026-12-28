@@ -23,11 +23,11 @@ def test_production_ingest_requires_token_and_redacts(tmp_path):
         response = client.post(
             "/api/v1/knowledge/ingest",
             json=body,
-            headers={"X-AI-Eval-Token": "test-token"},
+            headers={"Authorization": "Bearer test-token"},
         )
         assert response.status_code == 201
         result = client.get(
-            "/api/v1/knowledge/monitor", headers={"X-AI-Eval-Token": "test-token"}
+            "/api/v1/knowledge/monitor", headers={"Authorization": "Bearer test-token"}
         )
     assert result.json()["sample_size"] == 1
     assert result.json()["p95_latency_ms"] == 120

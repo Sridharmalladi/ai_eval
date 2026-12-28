@@ -40,6 +40,7 @@
 - Verification: `make test` — 48 passed; `make lint` — passed; `make smoke` — passed for knowledge and legacy model flows; `uv build` — wheel and sdist built; isolated wheel import/evaluation — passed.
 - Screenshot captured from the running app with synthetic data: `docs/images/knowledge-regressions.png`.
 - Cleanup: CLI and API comparison now use one case matching/evaluation path; reformatted the retrieval code and split the web trace view into a reusable result panel. Removed ignored build/test output after verification. No tracked source or fixture was unused.
+- Naming: project branding, preferred CLI, frontend package, API title, exports, macOS target, CI labels, README and screenshots use `ai_eval`. The `ai-eval` CLI alias remains for existing users; Python package tooling normalizes the distribution name to `ai-eval` in `uv.lock`.
 
 ## Design
 

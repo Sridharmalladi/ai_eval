@@ -97,7 +97,7 @@ export function KnowledgeLab() {
   return <div className="knowledge-lab">
     <section className="editor">
       <h2>Compare knowledge assistant versions</h2>
-      <p>Upload the same cases and one recorded run per case for each version. AI Eval checks retrieval, citations, abstention, and policy failures.</p>
+      <p>Upload the same cases and one recorded run per case for each version. ai_eval checks retrieval, citations, abstention, and policy failures.</p>
       {(["cases", "baseline", "candidate"] as const).map((name, index) => <div key={name}>
         <label htmlFor={`knowledge-${name}`}>
           {index + 1}. {name === "cases" ? "Test cases" : `${name[0].toUpperCase()}${name.slice(1)} runs`}

@@ -12,7 +12,7 @@ from ai_eval import knowledge_cli
 
 def main():
     parser = argparse.ArgumentParser(
-        prog="ai-eval",
+        prog="ai_eval",
         description="Generate and cross-evaluate AI answers with the built-in quality rubric.",
     )
     parser.add_argument("--api-url", default="http://127.0.0.1:8000")

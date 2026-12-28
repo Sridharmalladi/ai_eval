@@ -6,6 +6,7 @@ __pycache__/
 data/
 frontend/node_modules/
 frontend/dist/
+apps/macos/.build/
 playwright-report/
 test-results/
 *.log

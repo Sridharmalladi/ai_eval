@@ -187,7 +187,7 @@ def router(store, provider, service, settings):
             json.dumps(get(ident), indent=2),
             media_type="application/json",
             headers={
-                "Content-Disposition": f'attachment; filename="ai-eval-{ident}.json"'
+                "Content-Disposition": f'attachment; filename="ai_eval-{ident}.json"'
             },
         )
 

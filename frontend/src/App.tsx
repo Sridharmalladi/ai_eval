@@ -217,7 +217,7 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">
             e
           </span>
-          AI Eval
+          ai_eval
         </a>
         <nav aria-label="Main navigation">
           <button className={tab === "knowledge" ? "active" : ""} onClick={() => setTab("knowledge")}>Knowledge regressions</button>
@@ -619,7 +619,7 @@ export default function App() {
           </section>
         )}
         <footer>
-          {tab === "knowledge" ? "AI Eval · Deterministic checks show what changed. Review the evidence before shipping." : "AI Eval · Answer quality, scored by a separate model. Scores are provisional judgments, not guarantees of truth."}
+          {tab === "knowledge" ? "ai_eval · Deterministic checks show what changed. Review the evidence before shipping." : "ai_eval · Answer quality, scored by a separate model. Scores are provisional judgments, not guarantees of truth."}
         </footer>
       </main>
     </div>

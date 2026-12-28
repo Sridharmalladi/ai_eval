@@ -31,7 +31,7 @@ export function RunResults({
       <section className="empty-results">
         <h2>Scored answers, without writing a rubric</h2>
         <p>
-          Ask a question and choose models. AI Eval generates the answers,
+          Ask a question and choose models. ai_eval generates the answers,
           applies the built-in five-part rubric, and explains each score.
         </p>
         <p className="quiet">

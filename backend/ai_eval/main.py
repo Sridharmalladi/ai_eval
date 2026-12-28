@@ -34,7 +34,7 @@ def create_app(settings=None):
         await service.close()
         store.engine.dispose()
 
-    app = FastAPI(title="AI Eval", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="ai_eval", version="1.0.0", lifespan=lifespan)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
@@ -56,7 +56,7 @@ def create_app(settings=None):
         CORSMiddleware,
         allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "Authorization"],
     )
 
     def get(ident):
@@ -69,7 +69,7 @@ def create_app(settings=None):
     def health():
         return {
             "status": "ok",
-            "app": "AI Eval",
+            "app": "ai_eval",
             "ai_review_enabled": settings.live_api_enabled
             and bool(settings.openrouter_api_key.get_secret_value()),
         }
@@ -129,7 +129,7 @@ def create_app(settings=None):
             json.dumps(get(ident), indent=2),
             media_type="application/json",
             headers={
-                "Content-Disposition": f'attachment; filename="ai-eval-{ident}.json"'
+                "Content-Disposition": f'attachment; filename="ai_eval-{ident}.json"'
             },
         )
 

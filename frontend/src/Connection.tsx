@@ -85,7 +85,7 @@ export function Connection({
               <option>OpenRouter</option><option>OpenAI</option><option>Groq</option><option>Together AI</option><option>DeepSeek</option><option>Mistral</option><option>Custom OpenAI-compatible service</option>
             </select>
             {provider === "Custom OpenAI-compatible service" && <><label htmlFor="base-url">API base URL</label><input id="base-url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://your-service.example/v1" required /></>}
-            <p className="provider-note">AI Eval uses the standard <code>/models</code> and <code>/chat/completions</code> endpoints. Keys are validated here and kept only in this backend session.</p>
+            <p className="provider-note">ai_eval uses the standard <code>/models</code> and <code>/chat/completions</code> endpoints. Keys are validated here and kept only in this backend session.</p>
             <label htmlFor="api-key">{provider} API key</label>
             <div className="key-input">
               <input
