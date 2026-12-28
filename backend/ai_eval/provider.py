@@ -22,28 +22,26 @@ class Provider:
 
     @property
     def connected(self):
-        return self.settings.live_api_enabled and bool(
-            self.settings.openrouter_api_key.get_secret_value()
-        )
+        return self.settings.live_api_enabled and bool(self.settings.provider_api_key.get_secret_value() or self.settings.openrouter_api_key.get_secret_value())
+
+    @property
+    def base_url(self):
+        return self.settings.provider_base_url.rstrip("/")
 
     def headers(self):
         return {
-            "Authorization": f"Bearer {self.settings.openrouter_api_key.get_secret_value()}"
+            "Authorization": f"Bearer {self.settings.provider_api_key.get_secret_value() or self.settings.openrouter_api_key.get_secret_value()}"
         }
 
     async def verify_key(self, key):
         async with httpx.AsyncClient(timeout=15) as client:
-            response = await client.get(
-                self.settings.openrouter_base_url + "/key",
-                headers={"Authorization": f"Bearer {key}"},
-            )
+            endpoint = "/key" if self.settings.provider_name == "OpenRouter" else "/models"
+            response = await client.get(self.base_url + endpoint, headers={"Authorization": f"Bearer {key}"})
             response.raise_for_status()
 
     async def catalog(self):
         async with httpx.AsyncClient(timeout=15) as client:
-            response = await client.get(
-                self.settings.openrouter_base_url + "/models", headers=self.headers()
-            )
+            response = await client.get(self.base_url + "/models", headers=self.headers())
             response.raise_for_status()
             entries = response.json()["data"]
         allowlist = {
@@ -87,7 +85,7 @@ class Provider:
     async def complete(self, body):
         async with httpx.AsyncClient(timeout=60) as client:
             response = await client.post(
-                self.settings.openrouter_base_url + "/chat/completions",
+                self.base_url + "/chat/completions",
                 json=body,
                 headers=self.headers(),
             )

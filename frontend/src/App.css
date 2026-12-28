@@ -106,6 +106,18 @@ p {
   grid-column: 1/-1;
   font-size: 12px;
 }
+.provider-note {
+  grid-column: 1 / -1;
+  color: #536b85;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+code {
+  background: #dfe8f3;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 11px;
+}
 .connection-panel.connected {
   display: flex;
   justify-content: space-between;

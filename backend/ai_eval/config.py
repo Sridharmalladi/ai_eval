@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     live_api_enabled: bool = False
     openrouter_api_key: SecretStr = SecretStr("")
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    provider_name: str = "OpenRouter"
+    provider_base_url: str = "https://openrouter.ai/api/v1"
+    provider_api_key: SecretStr = SecretStr("")
     live_model_allowlist: str = ""
     max_output_tokens: int = Field(default=1600, ge=100, le=4000)
     max_answer_tokens: int = Field(default=800, ge=100, le=2000)

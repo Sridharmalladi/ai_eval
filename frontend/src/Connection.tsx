@@ -13,6 +13,8 @@ export function Connection({
   onDisconnected: () => void;
 }) {
   const [key, setKey] = useState("");
+  const [provider, setProvider] = useState("OpenRouter");
+  const [baseUrl, setBaseUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function connect(event: React.FormEvent) {
@@ -20,7 +22,7 @@ export function Connection({
     setBusy(true);
     setError("");
     try {
-      await api("/connection", { api_key: key });
+      await api("/connection", { api_key: key, provider, base_url: baseUrl || undefined });
       setKey("");
       await onConnected();
     } catch (e) {
@@ -41,9 +43,9 @@ export function Connection({
       {connected ? (
         <>
           <div>
-            <strong>
+              <strong>
               <span className="connected-dot" />
-              Connected to OpenRouter
+              Connected to your AI provider
             </strong>
             <p>Choose answer models and a separate reviewer below.</p>
           </div>
@@ -70,14 +72,21 @@ export function Connection({
       ) : (
         <>
           <div>
-            <h2>Connect your API key once</h2>
+            <h2>Connect an AI provider</h2>
             <p>
-              Use models through OpenRouter. Your key stays in the backend
+              Use OpenAI-compatible services such as OpenRouter, OpenAI, Groq,
+              Together AI, DeepSeek, or Mistral. Your key stays in the backend
               session and is never saved in your browser or evaluation results.
             </p>
           </div>
           <form onSubmit={(event) => void connect(event)}>
-            <label htmlFor="api-key">OpenRouter API key</label>
+            <label htmlFor="provider">Service</label>
+            <select id="provider" value={provider} onChange={(e) => { setProvider(e.target.value); setBaseUrl(""); }} disabled={busy || disabled}>
+              <option>OpenRouter</option><option>OpenAI</option><option>Groq</option><option>Together AI</option><option>DeepSeek</option><option>Mistral</option><option>Custom OpenAI-compatible service</option>
+            </select>
+            {provider === "Custom OpenAI-compatible service" && <><label htmlFor="base-url">API base URL</label><input id="base-url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://your-service.example/v1" required /></>}
+            <p className="provider-note">AI Eval uses the standard <code>/models</code> and <code>/chat/completions</code> endpoints. Keys are validated here and kept only in this backend session.</p>
+            <label htmlFor="api-key">{provider} API key</label>
             <div className="key-input">
               <input
                 id="api-key"
@@ -105,7 +114,7 @@ export function Connection({
               target="_blank"
               rel="noreferrer"
             >
-              Get an OpenRouter key
+              Find your provider’s API key
             </a>
           </p>
         </>

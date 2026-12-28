@@ -16,7 +16,7 @@ cp .env.example .env
 make dev
 ```
 
-Open **http://127.0.0.1:5173** and connect your [OpenRouter API key](https://openrouter.ai/keys). The key stays in the backend session, not browser storage, saved evaluations, or exports. Connecting validates the key and loads current models; it does not generate answers or incur inference charges.
+Open **http://127.0.0.1:5173** and connect an API key. AI Eval supports OpenRouter, OpenAI, Groq, Together AI, DeepSeek, Mistral, and any service exposing the OpenAI-compatible `/models` and `/chat/completions` endpoints. The key stays in the backend session, not browser storage, saved evaluations, or exports. Connecting validates the key and loads current models; it does not generate answers or incur inference charges.
 
 1. Write a question, select a practice question, or run the eight-question practice set.
 2. Choose one or two answer models and a different reviewer model.

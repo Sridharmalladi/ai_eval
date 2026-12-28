@@ -29,12 +29,16 @@ def router(store, provider, service, settings):
     def connection():
         return {
             "connected": provider.connected,
-            "provider": "OpenRouter",
+            "provider": settings.provider_name,
+            "base_url": settings.provider_base_url,
+            "supported_protocol": "OpenAI-compatible chat completions",
             "storage": "Backend session; use .env to keep a key across restarts",
         }
 
     class KeyInput(BaseModel):
         api_key: SecretStr = Field(min_length=1, max_length=1024)
+        provider: str = Field(default="OpenRouter", min_length=1, max_length=80)
+        base_url: str | None = Field(default=None, max_length=300)
 
     @api.post("/connection")
     async def connect(body: KeyInput):
@@ -44,6 +48,20 @@ def router(store, provider, service, settings):
                 422, "Enter a valid API key without spaces or line breaks"
             )
         try:
+            supported = {
+                "OpenRouter": "https://openrouter.ai/api/v1",
+                "OpenAI": "https://api.openai.com/v1",
+                "Groq": "https://api.groq.com/openai/v1",
+                "Together AI": "https://api.together.xyz/v1",
+                "DeepSeek": "https://api.deepseek.com/v1",
+                "Mistral": "https://api.mistral.ai/v1",
+            }
+            base_url = (body.base_url or supported.get(body.provider, "")).strip().rstrip("/")
+            if not base_url.startswith("https://"):
+                raise HTTPException(422, "Use an HTTPS API base URL")
+            settings.provider_name = body.provider
+            settings.provider_base_url = base_url
+            settings.provider_api_key = SecretStr(key)
             await provider.verify_key(key)
         except httpx.HTTPError:
             raise HTTPException(
@@ -58,6 +76,7 @@ def router(store, provider, service, settings):
     @api.delete("/connection")
     async def disconnect():
         settings.openrouter_api_key = SecretStr("")
+        settings.provider_api_key = SecretStr("")
         settings.live_api_enabled = False
         provider.session_id = str(uuid.uuid4())
         return connection()

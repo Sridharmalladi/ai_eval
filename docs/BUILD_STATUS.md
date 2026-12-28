@@ -25,6 +25,11 @@
 - Added a Swift Package SwiftUI macOS companion that connects to `/api/runs` and handles disconnected states.
 - Remaining: full dashboard views, authentication for hosted mode, Keychain storage, offline report loading, and Xcode build verification.
 
+## Provider compatibility
+
+- Added a provider selector and session-only API-key entry for OpenRouter, OpenAI, Groq, Together AI, DeepSeek, Mistral, and custom OpenAI-compatible services.
+- Provider verification and model discovery now use the selected service's HTTPS base URL while preserving the existing OpenRouter flow.
+
 ## Design
 
 The core engine is dependency-light and lives under `backend/ai_eval/core` and `metrics`. Metrics return typed evidence; the runner owns status aggregation and converts metric exceptions to `error`. The legacy evaluator remains as a compatibility layer while API, CLI, web and macOS clients migrate to the shared result schema.
