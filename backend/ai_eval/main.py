@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from ai_eval import reviewer
 from ai_eval.auto_api import router as automatic_router
 from ai_eval.config import Settings
+from ai_eval.core import compare_reports
 from ai_eval.evaluator import evaluate
 from ai_eval.provider import Provider
 from ai_eval.run_service import RunService
@@ -70,6 +71,16 @@ def create_app(settings=None):
             "ai_review_enabled": settings.live_api_enabled
             and bool(settings.openrouter_api_key.get_secret_value()),
         }
+
+    class ComparisonInput(BaseModel):
+        baseline: list[dict]
+        candidate: list[dict]
+
+    @app.post("/api/v1/comparisons", tags=["Comparisons"])
+    def comparison(data: ComparisonInput):
+        if len(data.baseline) != len(data.candidate):
+            raise HTTPException(422, "Baseline and candidate must contain the same number of cases")
+        return compare_reports(data.baseline, data.candidate)
 
     @app.post(
         "/api/evaluations",
