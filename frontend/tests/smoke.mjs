@@ -13,6 +13,15 @@ try {
   });
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto("http://127.0.0.1:5173");
+  await page.getByLabel("1. Test cases", { exact: false }).setInputFiles("../examples/knowledge/cases.jsonl");
+  await page.getByLabel("2. Baseline runs", { exact: false }).setInputFiles("../examples/knowledge/baseline.jsonl");
+  await page.getByLabel("3. Candidate runs", { exact: false }).setInputFiles("../examples/knowledge/candidate.jsonl");
+  await page.getByRole("button", { name: "Compare versions", exact: true }).click();
+  await page.getByRole("heading", { name: "Decision: BLOCK" }).waitFor();
+  await page.getByText("3 cases · 2 regressions", { exact: false }).waitFor();
+  await mkdir("test-results", { recursive: true });
+  await page.screenshot({ path: "test-results/knowledge-regressions.png", fullPage: true });
+  await page.getByRole("button", { name: "Evaluate", exact: true }).click();
   await page
     .getByRole("heading", {
       name: "The quality criteria are built in",
@@ -46,7 +55,7 @@ try {
     .getByLabel("OpenRouter API key", { exact: true })
     .fill("ci-test-key");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
-  await page.getByText("Connected to OpenRouter", { exact: true }).waitFor();
+  await page.getByText("Connected to your AI provider", { exact: true }).waitFor();
   await page
     .getByLabel("Answer model", { exact: true })
     .selectOption("mock/clear");

@@ -54,6 +54,17 @@ main {
   margin: auto;
   padding: 34px 28px;
 }
+.knowledge-lab { display: grid; grid-template-columns: minmax(300px, .8fr) minmax(420px, 1.2fr); gap: 24px; align-items: start; }
+.knowledge-lab .primary { margin-top: 22px; }
+.knowledge-cases { display: grid; gap: 6px; margin: 20px 0; max-height: 220px; overflow: auto; }
+.knowledge-cases button { text-align: left; display: flex; justify-content: space-between; gap: 12px; }
+.knowledge-cases button.active { border-color: #315e91; background: #eaf0f7; }
+.knowledge-cases small { white-space: nowrap; }
+.knowledge-results { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.knowledge-results > div { min-width: 0; }
+.knowledge-results p { border-top: 1px solid #e3e9f0; padding-top: 10px; font-size: 12px; overflow-wrap: anywhere; }
+.knowledge-results .knowledge-fail { color: #9d2d37; }
+@media (max-width: 800px) { .knowledge-lab, .knowledge-results { grid-template-columns: 1fr; } }
 .page-heading {
   margin-bottom: 26px;
 }

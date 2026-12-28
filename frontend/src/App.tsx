@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
 import { Connection } from "./Connection";
+import { KnowledgeLab } from "./KnowledgeLab";
 import { ModelControls } from "./ModelControls";
 import { RunResults } from "./RunResults";
 import { running, usd } from "./types";
@@ -44,7 +45,7 @@ function defaults(models: Model[]) {
   };
 }
 export default function App() {
-  const [tab, setTab] = useState<"evaluate" | "saved">("evaluate");
+  const [tab, setTab] = useState<"knowledge" | "evaluate" | "saved">("knowledge");
   const [connected, setConnected] = useState(false);
   const [models, setModels] = useState<Model[]>([]);
   const [rubric, setRubric] = useState<Rubric | null>(null);
@@ -219,6 +220,7 @@ export default function App() {
           AI Eval
         </a>
         <nav aria-label="Main navigation">
+          <button className={tab === "knowledge" ? "active" : ""} onClick={() => setTab("knowledge")}>Knowledge regressions</button>
           <button
             className={tab === "evaluate" ? "active" : ""}
             onClick={() => setTab("evaluate")}
@@ -238,21 +240,17 @@ export default function App() {
           </button>
         </nav>
         <span className="connection">
-          {connected ? "Models connected" : "API key needed"}
+          {tab === "knowledge" ? "Offline comparison · no key needed" : connected ? "Models connected" : "API key needed"}
         </span>
       </header>
       <main>
         <div className="page-heading">
           <div>
             <h1>
-              {tab === "evaluate"
-                ? "Ask once. Compare the answers."
-                : "Saved evaluations"}
+              {tab === "knowledge" ? "Know what changed before you ship." : tab === "evaluate" ? "Ask once. Compare the answers." : "Saved evaluations"}
             </h1>
             <p>
-              {tab === "evaluate"
-                ? "Models answer your question. A separate reviewer scores the quality automatically."
-                : "Reopen the answers, rubric, scores and reviewer feedback together."}
+              {tab === "knowledge" ? "Compare two versions of a retrieval assistant on the same questions and inspect every regression." : tab === "evaluate" ? "Models answer your question. A separate reviewer scores the quality automatically." : "Reopen the answers, rubric, scores and reviewer feedback together."}
             </p>
           </div>
         </div>
@@ -266,7 +264,7 @@ export default function App() {
             {notice}
           </p>
         )}
-        {tab === "evaluate" ? (
+        {tab === "knowledge" ? <KnowledgeLab /> : tab === "evaluate" ? (
           <>
             <Connection
               connected={connected}
@@ -621,8 +619,7 @@ export default function App() {
           </section>
         )}
         <footer>
-          AI Eval · Answer quality, scored by a separate model. Scores are
-          provisional judgments, not guarantees of truth.
+          {tab === "knowledge" ? "AI Eval · Deterministic checks show what changed. Review the evidence before shipping." : "AI Eval · Answer quality, scored by a separate model. Scores are provisional judgments, not guarantees of truth."}
         </footer>
       </main>
     </div>

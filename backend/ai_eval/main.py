@@ -14,6 +14,7 @@ from ai_eval.auto_api import router as automatic_router
 from ai_eval.config import Settings
 from ai_eval.core import compare_reports
 from ai_eval.evaluator import evaluate
+from ai_eval.knowledge_api import router as knowledge_router
 from ai_eval.provider import Provider
 from ai_eval.run_service import RunService
 from ai_eval.schemas import EvaluationInput
@@ -50,6 +51,7 @@ def create_app(settings=None):
     app.state.store = store
     app.state.service = service
     app.include_router(automatic_router(store, provider, service, settings))
+    app.include_router(knowledge_router(store, settings))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],

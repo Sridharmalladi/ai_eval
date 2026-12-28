@@ -56,8 +56,8 @@ def router(store, provider, service, settings):
                 "DeepSeek": "https://api.deepseek.com/v1",
                 "Mistral": "https://api.mistral.ai/v1",
             }
-            base_url = (body.base_url or supported.get(body.provider, "")).strip().rstrip("/")
-            if not base_url.startswith("https://"):
+            base_url = (body.base_url or (settings.openrouter_base_url if body.provider == "OpenRouter" else supported.get(body.provider, ""))).strip().rstrip("/")
+            if not base_url.startswith("https://") and not (body.provider == "OpenRouter" and base_url.startswith("http://127.0.0.1:")):
                 raise HTTPException(422, "Use an HTTPS API base URL")
             settings.provider_name = body.provider
             settings.provider_base_url = base_url

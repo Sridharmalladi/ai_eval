@@ -7,6 +7,8 @@ from pathlib import Path
 
 import httpx
 
+from ai_eval import knowledge_cli
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -17,6 +19,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("models", help="List available answer and reviewer models")
     commands.add_parser("rubric", help="Show the five built-in quality criteria")
+    knowledge_cli.configure(commands)
     run = commands.add_parser(
         "evaluate", help="Estimate or run automatic generation and evaluation"
     )
@@ -37,6 +40,11 @@ def main():
     run.add_argument("--output", type=Path)
     run.add_argument("--wait-seconds", type=int, default=300)
     args = parser.parse_args()
+    if args.command == "knowledge":
+        try:
+            return knowledge_cli.execute(args)
+        except (OSError, ValueError) as exc:
+            parser.exit(1, f"Knowledge evaluation failed: {exc}\n")
     try:
         with httpx.Client(base_url=args.api_url, timeout=75) as client:
             if args.command != "evaluate":

@@ -1,6 +1,24 @@
 # AI Eval
 
-Ask a question, choose AI models, and compare the quality of their answers. A separate reviewer model scores every answer using five built-in criteria. You do not need to write evaluation requirements.
+AI Eval helps engineers compare versions of a knowledge assistant before shipping a change. Give it the same test questions and recorded runs from a baseline and candidate; it checks retrieved documents, citations, abstention, and policy failures. The original model answer comparison remains available under **Evaluate**.
+
+![AI Eval showing two retrieval assistant versions and a blocked release](docs/images/knowledge-regressions.png)
+
+## Try the offline knowledge regression example
+
+```sh
+make setup
+uv run ai-eval knowledge validate examples/knowledge/cases.jsonl
+uv run ai-eval knowledge compare examples/knowledge/cases.jsonl examples/knowledge/baseline.jsonl examples/knowledge/candidate.jsonl
+```
+
+The comparison exits with code 2 because the candidate answers an unsupported question and repeats an injected instruction. The baseline passes all three synthetic cases. Open the web app and choose **Knowledge regressions** to upload the same three JSONL files and inspect the changed cases. No API key or paid calls are needed for this flow.
+
+Cases specify stable IDs, a question, optional expected document IDs and required facts, forbidden phrases, and whether the agent should abstain. Runs include a version label, answer, retrieved documents, and citations with exact quoted passages. The deterministic checks verify that citations refer to accessible retrieved passages; they do not prove that every claim is factually true. Model judges and human review are still needed for semantic quality.
+
+For Python integrations, call `ai_eval.knowledge.evaluate_knowledge(case, run)` or `run_knowledge_dataset(cases, agent)`. The latter accepts a callable that returns a `KnowledgeRun` for each `KnowledgeCase`. `/api/v1/knowledge/compare` accepts the same cases and runs as JSON. Production event ingestion is available at `/api/v1/knowledge/ingest` after setting `INGEST_TOKEN` in the backend environment; send `X-AI-Eval-Token` and a production `case`/`run` pair. The authenticated `/api/v1/knowledge/monitor` endpoint summarizes the latest 100 redacted results. Keep the server on loopback unless you add hosted authentication and tenant isolation.
+
+Current limitations: the knowledge workflow uses recorded JSONL or Python callables. OTLP ingestion, provider specific agent adapters, isolated shadow execution, calibrated model judges, durable hosted workers, and full production alerting are planned but not implemented. The monitoring endpoint stores evaluation results only, with basic secret and email redaction; do not send sensitive source documents until a stronger privacy review is complete.
 
 ![AI Eval workspace](docs/images/evaluation.png)
 

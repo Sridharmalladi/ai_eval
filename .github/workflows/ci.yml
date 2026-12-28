@@ -21,6 +21,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: uv sync --frozen --all-groups
       - run: uv run pytest -q
+      - run: uv run ai-eval knowledge validate examples/knowledge/cases.jsonl
       - run: uv run ruff check backend scripts
       - working-directory: frontend
         run: npm ci && npm run lint && npm run build && npx playwright install --with-deps chromium

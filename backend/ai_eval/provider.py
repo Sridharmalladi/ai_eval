@@ -26,6 +26,8 @@ class Provider:
 
     @property
     def base_url(self):
+        if self.settings.provider_name == "OpenRouter" and self.settings.provider_base_url == "https://openrouter.ai/api/v1":
+            return self.settings.openrouter_base_url.rstrip("/")
         return self.settings.provider_base_url.rstrip("/")
 
     def headers(self):

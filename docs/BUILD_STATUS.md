@@ -30,6 +30,16 @@
 - Added a provider selector and session-only API-key entry for OpenRouter, OpenAI, Groq, Together AI, DeepSeek, Mistral, and custom OpenAI-compatible services.
 - Provider verification and model discovery now use the selected service's HTTPS base URL while preserving the existing OpenRouter flow.
 
+## Knowledge regression workflow
+
+- Added versioned knowledge cases and runs, content hashing, exact citation validation, expected document recall, access checks, explicit abstention, and case severity.
+- Added a three case synthetic dataset with baseline and candidate traces; candidate has two regressions and is blocked by the gate.
+- Added offline CLI validate/run/compare, versioned evaluate/compare API, and a web comparison view.
+- Added token protected ingestion of redacted production results and a recent result summary. This is an initial local monitoring path, not hosted production monitoring.
+- Still missing from the full proposal: OTLP, framework adapters, isolated shadow mode, model judges, human calibration, robust hosted auth/tenant separation, migrations/workers, alerts, and expanded Mac UI.
+- Verification: `make test` — 47 passed; `make lint` — passed; `make smoke` — passed for knowledge and legacy model flows; `uv build` — wheel and sdist built; isolated wheel import/evaluation — passed.
+- Screenshot captured from the running app with synthetic data: `docs/images/knowledge-regressions.png`.
+
 ## Design
 
 The core engine is dependency-light and lives under `backend/ai_eval/core` and `metrics`. Metrics return typed evidence; the runner owns status aggregation and converts metric exceptions to `error`. The legacy evaluator remains as a compatibility layer while API, CLI, web and macOS clients migrate to the shared result schema.

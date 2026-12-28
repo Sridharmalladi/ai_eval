@@ -40,6 +40,14 @@ batches = Table(
     Column("result", JSON, nullable=False),
 )
 
+knowledge_events = Table(
+    "knowledge_events",
+    metadata,
+    Column("id", String, primary_key=True),
+    Column("created_at", String, nullable=False),
+    Column("result", JSON, nullable=False),
+)
+
 
 class Store:
     def __init__(self, url):
@@ -198,3 +206,14 @@ class Store:
                     if answer["status"] in {"queued", "generating", "evaluating"}:
                         answer["status"] = "interrupted"
                 self.update_run(result)
+
+    def save_knowledge_event(self, result):
+        ident = str(uuid.uuid4())
+        created_at = datetime.now(UTC).isoformat()
+        with self.engine.begin() as c:
+            c.execute(knowledge_events.insert().values(id=ident, created_at=created_at, result=result))
+        return {"id": ident, "created_at": created_at, **result}
+
+    def list_knowledge_events(self, limit=100):
+        with self.engine.connect() as c:
+            return list(c.execute(select(knowledge_events.c.id, knowledge_events.c.created_at, knowledge_events.c.result).order_by(knowledge_events.c.created_at.desc()).limit(limit)).mappings())
