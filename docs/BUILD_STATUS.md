@@ -39,6 +39,7 @@
 - Still missing from the full proposal: OTLP, framework adapters, isolated shadow mode, model judges, human calibration, robust hosted auth/tenant separation, migrations/workers, alerts, and expanded Mac UI.
 - Verification: `make test` — 48 passed; `make lint` — passed; `make smoke` — passed for knowledge and legacy model flows; `uv build` — wheel and sdist built; isolated wheel import/evaluation — passed.
 - Screenshot captured from the running app with synthetic data: `docs/images/knowledge-regressions.png`.
+- Cleanup: CLI and API comparison now use one case matching/evaluation path; reformatted the retrieval code and split the web trace view into a reusable result panel. Removed ignored build/test output after verification. No tracked source or fixture was unused.
 
 ## Design
 

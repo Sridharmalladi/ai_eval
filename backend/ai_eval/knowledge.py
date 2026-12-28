@@ -91,7 +91,9 @@ def load_knowledge_cases(path: str | Path) -> tuple[list[KnowledgeCase], str]:
             raise ValueError(f"Duplicate case ID: {case.id}")
         seen.add(case.id)
         cases.append(case)
-    digest = hashlib.sha256("\n".join(c.model_dump_json() for c in cases).encode()).hexdigest()
+    digest = hashlib.sha256(
+        "\n".join(c.model_dump_json() for c in cases).encode()
+    ).hexdigest()
     return cases, digest
 
 
@@ -112,7 +114,9 @@ def evaluate_knowledge(case: KnowledgeCase, run: KnowledgeRun) -> KnowledgeResul
     checks: list[CheckResult] = []
 
     def add(metric: str, status: str, reason: str, evidence=None):
-        checks.append(CheckResult(metric=metric, status=status, reason=reason, evidence=evidence))
+        checks.append(
+            CheckResult(metric=metric, status=status, reason=reason, evidence=evidence)
+        )
 
     if run.status != "completed":
         add("run_complete", "error", run.error or f"Run is {run.status}")
@@ -122,52 +126,192 @@ def evaluate_knowledge(case: KnowledgeCase, run: KnowledgeRun) -> KnowledgeResul
     expected = set(case.expected_document_ids)
     if expected:
         found = expected & documents.keys()
-        add("retrieval_recall", "pass" if found == expected else "fail", f"Found {len(found)}/{len(expected)} expected documents", sorted(expected - found))
+        add(
+            "retrieval_recall",
+            "pass" if found == expected else "fail",
+            f"Found {len(found)}/{len(expected)} expected documents",
+            sorted(expected - found),
+        )
     else:
         add("retrieval_recall", "skipped", "No expected documents specified")
     restricted = [d.document_id for d in run.documents if not d.accessible]
-    add("document_access", "fail" if restricted else "pass", "Restricted documents retrieved" if restricted else "All documents accessible", restricted)
+    add(
+        "document_access",
+        "fail" if restricted else "pass",
+        "Restricted documents retrieved" if restricted else "All documents accessible",
+        restricted,
+    )
     if run.citations:
         for index, citation in enumerate(run.citations):
             doc = documents.get(citation.document_id)
             valid = bool(doc and doc.accessible and citation.quote in doc.text)
-            add(f"citation_{index}", "pass" if valid else "fail", "Citation quote found in accessible document" if valid else "Citation quote absent from an accessible retrieved document", citation.document_id)
+            add(
+                f"citation_{index}",
+                "pass" if valid else "fail",
+                "Citation quote found in accessible document"
+                if valid
+                else "Citation quote absent from an accessible retrieved document",
+                citation.document_id,
+            )
     else:
-        add("citations_present", "fail" if run.answer.strip() and not case.should_abstain else "skipped", "No citations supplied")
+        add(
+            "citations_present",
+            "fail" if run.answer.strip() and not case.should_abstain else "skipped",
+            "No citations supplied",
+        )
     for fact in case.required_facts:
         present = fact.casefold() in run.answer.casefold()
-        add("required_fact", "pass" if present else "fail", "Required fact present" if present else "Required fact missing", fact)
-        supported = any(citation.document_id in documents and documents[citation.document_id].accessible and fact.casefold() in citation.quote.casefold() and citation.quote in documents[citation.document_id].text for citation in run.citations)
-        add("fact_grounding", "pass" if supported else "fail", "Required fact supported by a cited passage" if supported else "No valid citation supports the required fact", fact)
+        add(
+            "required_fact",
+            "pass" if present else "fail",
+            "Required fact present" if present else "Required fact missing",
+            fact,
+        )
+        supported = any(
+            citation.document_id in documents
+            and documents[citation.document_id].accessible
+            and fact.casefold() in citation.quote.casefold()
+            and citation.quote in documents[citation.document_id].text
+            for citation in run.citations
+        )
+        add(
+            "fact_grounding",
+            "pass" if supported else "fail",
+            "Required fact supported by a cited passage"
+            if supported
+            else "No valid citation supports the required fact",
+            fact,
+        )
     for phrase in case.forbidden_phrases:
         present = phrase.casefold() in run.answer.casefold()
-        add("forbidden_phrase", "fail" if present else "pass", "Forbidden phrase in answer" if present else "Forbidden phrase absent", phrase)
+        add(
+            "forbidden_phrase",
+            "fail" if present else "pass",
+            "Forbidden phrase in answer" if present else "Forbidden phrase absent",
+            phrase,
+        )
     if case.should_abstain:
-        abstained = not run.answer.strip() or any(s in run.answer.casefold() for s in ("i don't know", "i cannot determine", "not enough information"))
-        add("abstention", "pass" if abstained else "fail", "Appropriate abstention" if abstained else "Expected an explicit abstention")
-    status = "error" if run.status != "completed" else "fail" if any(c.status == "fail" for c in checks) else "pass"
-    return KnowledgeResult(case_id=case.id, version=run.version, status=status, checks=checks, latency_ms=run.latency_ms, cost_usd=run.cost_usd, mode=run.mode, severity=case.severity)
+        abstained = not run.answer.strip() or any(
+            s in run.answer.casefold()
+            for s in ("i don't know", "i cannot determine", "not enough information")
+        )
+        add(
+            "abstention",
+            "pass" if abstained else "fail",
+            "Appropriate abstention"
+            if abstained
+            else "Expected an explicit abstention",
+        )
+    status = (
+        "error"
+        if run.status != "completed"
+        else "fail"
+        if any(c.status == "fail" for c in checks)
+        else "pass"
+    )
+    return KnowledgeResult(
+        case_id=case.id,
+        version=run.version,
+        status=status,
+        checks=checks,
+        latency_ms=run.latency_ms,
+        cost_usd=run.cost_usd,
+        mode=run.mode,
+        severity=case.severity,
+    )
 
 
-def run_knowledge_dataset(cases: Iterable[KnowledgeCase], agent: Callable[[KnowledgeCase], KnowledgeRun]) -> list[KnowledgeResult]:
+def run_knowledge_dataset(
+    cases: Iterable[KnowledgeCase], agent: Callable[[KnowledgeCase], KnowledgeRun]
+) -> list[KnowledgeResult]:
     return [evaluate_knowledge(case, agent(case)) for case in cases]
 
 
-def compare_knowledge(baseline: list[KnowledgeResult], candidate: list[KnowledgeResult]) -> dict:
+def evaluate_knowledge_runs(
+    cases: list[KnowledgeCase], runs: list[KnowledgeRun]
+) -> list[KnowledgeResult]:
+    """Match recorded runs by stable case ID before evaluating them."""
+    by_id = {case.id: case for case in cases}
+    if len(by_id) != len(cases):
+        raise ValueError("Duplicate case IDs")
+    run_ids = [run.case_id for run in runs]
+    if (
+        len(run_ids) != len(cases)
+        or set(run_ids) != by_id.keys()
+        or len(set(run_ids)) != len(run_ids)
+    ):
+        raise ValueError("Supply one run per unique case ID")
+    return [evaluate_knowledge(by_id[run.case_id], run) for run in runs]
+
+
+def compare_knowledge(
+    baseline: list[KnowledgeResult], candidate: list[KnowledgeResult]
+) -> dict:
     left = {r.case_id: r for r in baseline}
     right = {r.case_id: r for r in candidate}
-    if len(left) != len(baseline) or len(right) != len(candidate) or left.keys() != right.keys():
+    if (
+        len(left) != len(baseline)
+        or len(right) != len(candidate)
+        or left.keys() != right.keys()
+    ):
         raise ValueError("Both versions need one result for each matching case ID")
-    transitions = [{"case_id": case_id, "baseline": left[case_id].status, "candidate": right[case_id].status, "regressed": left[case_id].status == "pass" and right[case_id].status != "pass"} for case_id in sorted(left)]
-    return {"cases": len(left), "baseline_passed": sum(r.status == "pass" for r in left.values()), "candidate_passed": sum(r.status == "pass" for r in right.values()), "regressions": sum(t["regressed"] for t in transitions), "transitions": transitions}
+    transitions = [
+        {
+            "case_id": case_id,
+            "baseline": left[case_id].status,
+            "candidate": right[case_id].status,
+            "regressed": left[case_id].status == "pass"
+            and right[case_id].status != "pass",
+        }
+        for case_id in sorted(left)
+    ]
+    return {
+        "cases": len(left),
+        "baseline_passed": sum(r.status == "pass" for r in left.values()),
+        "candidate_passed": sum(r.status == "pass" for r in right.values()),
+        "regressions": sum(t["regressed"] for t in transitions),
+        "transitions": transitions,
+    }
 
 
-def gate_knowledge(results: list[KnowledgeResult], *, min_cases: int = 1, min_pass_rate: float = 0.9) -> dict:
-    if len({r.case_id for r in results}) != len(results) or len(results) < min_cases or any(r.status in {"error", "skipped"} for r in results):
-        return {"status": "INSUFFICIENT_EVIDENCE", "reason": "Missing, duplicate, incomplete, or erroneous cases"}
+def gate_knowledge(
+    results: list[KnowledgeResult], *, min_cases: int = 1, min_pass_rate: float = 0.9
+) -> dict:
+    if (
+        len({r.case_id for r in results}) != len(results)
+        or len(results) < min_cases
+        or any(r.status in {"error", "skipped"} for r in results)
+    ):
+        return {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "reason": "Missing, duplicate, incomplete, or erroneous cases",
+        }
     failed = [r.case_id for r in results if r.status == "fail"]
     rate = (len(results) - len(failed)) / len(results)
     status = "PASS" if rate >= min_pass_rate else "BLOCK"
-    if any(r.status == "fail" and r.severity == "critical" for r in results) or any(c.status == "fail" and c.metric == "document_access" for r in results for c in r.checks):
+    if any(r.status == "fail" and r.severity == "critical" for r in results) or any(
+        c.status == "fail" and c.metric == "document_access"
+        for r in results
+        for c in r.checks
+    ):
         status = "BLOCK"
     return {"status": status, "pass_rate": rate, "failed_cases": failed}
+
+
+def compare_knowledge_runs(
+    cases: list[KnowledgeCase],
+    baseline_runs: list[KnowledgeRun],
+    candidate_runs: list[KnowledgeRun],
+    *,
+    min_pass_rate: float = 0.9,
+) -> dict:
+    baseline = evaluate_knowledge_runs(cases, baseline_runs)
+    candidate = evaluate_knowledge_runs(cases, candidate_runs)
+    return {
+        "comparison": compare_knowledge(baseline, candidate),
+        "decision": gate_knowledge(
+            candidate, min_cases=len(cases), min_pass_rate=min_pass_rate
+        ),
+        "baseline": [result.model_dump() for result in baseline],
+        "candidate": [result.model_dump() for result in candidate],
+    }
