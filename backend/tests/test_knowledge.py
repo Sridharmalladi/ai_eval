@@ -1,3 +1,6 @@
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 from ai_eval.knowledge import (
@@ -28,3 +31,10 @@ def test_missing_run_evidence_never_passes():
     result = evaluate_knowledge(case, run)
     assert result.status == "error"
     assert gate_knowledge([result])["status"] == "INSUFFICIENT_EVIDENCE"
+
+
+def test_cli_gate_blocks_candidate():
+    command = [sys.executable, "-c", "from ai_eval.cli import main; main()", "knowledge", "compare", str(FIXTURES / "cases.jsonl"), str(FIXTURES / "baseline.jsonl"), str(FIXTURES / "candidate.jsonl")]
+    completed = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert completed.returncode == 2
+    assert json.loads(completed.stdout)["decision"]["status"] == "BLOCK"

@@ -18,6 +18,19 @@ Cases specify stable IDs, a question, optional expected document IDs and require
 
 For Python integrations, call `ai_eval.knowledge.evaluate_knowledge(case, run)` or `run_knowledge_dataset(cases, agent)`. The latter accepts a callable that returns a `KnowledgeRun` for each `KnowledgeCase`. `/api/v1/knowledge/compare` accepts the same cases and runs as JSON. Production event ingestion is available at `/api/v1/knowledge/ingest` after setting `INGEST_TOKEN` in the backend environment; send `X-AI-Eval-Token` and a production `case`/`run` pair. The authenticated `/api/v1/knowledge/monitor` endpoint summarizes the latest 100 redacted results. Keep the server on loopback unless you add hosted authentication and tenant isolation.
 
+```python
+from ai_eval.knowledge import KnowledgeCase, KnowledgeRun, AgentVersion, RetrievedDocument, Citation, evaluate_knowledge
+
+case = KnowledgeCase(id="trial", question="How long is the trial?", required_facts=["14 days"])
+run = KnowledgeRun(
+    case_id="trial", version=AgentVersion(agent="helpdesk", label="v2"),
+    answer="The trial is 14 days.",
+    documents=[RetrievedDocument(document_id="policy", text="The trial is 14 days.", rank=1)],
+    citations=[Citation(document_id="policy", quote="The trial is 14 days.")],
+)
+print(evaluate_knowledge(case, run).status)  # pass
+```
+
 Current limitations: the knowledge workflow uses recorded JSONL or Python callables. OTLP ingestion, provider specific agent adapters, isolated shadow execution, calibrated model judges, durable hosted workers, and full production alerting are planned but not implemented. The monitoring endpoint stores evaluation results only, with basic secret and email redaction; do not send sensitive source documents until a stronger privacy review is complete.
 
 ![AI Eval workspace](docs/images/evaluation.png)

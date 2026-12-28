@@ -37,7 +37,7 @@
 - Added offline CLI validate/run/compare, versioned evaluate/compare API, and a web comparison view.
 - Added token protected ingestion of redacted production results and a recent result summary. This is an initial local monitoring path, not hosted production monitoring.
 - Still missing from the full proposal: OTLP, framework adapters, isolated shadow mode, model judges, human calibration, robust hosted auth/tenant separation, migrations/workers, alerts, and expanded Mac UI.
-- Verification: `make test` — 47 passed; `make lint` — passed; `make smoke` — passed for knowledge and legacy model flows; `uv build` — wheel and sdist built; isolated wheel import/evaluation — passed.
+- Verification: `make test` — 48 passed; `make lint` — passed; `make smoke` — passed for knowledge and legacy model flows; `uv build` — wheel and sdist built; isolated wheel import/evaluation — passed.
 - Screenshot captured from the running app with synthetic data: `docs/images/knowledge-regressions.png`.
 
 ## Design
