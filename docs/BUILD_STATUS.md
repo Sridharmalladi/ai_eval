@@ -41,6 +41,7 @@
 - Screenshot captured from the running app with synthetic data: `docs/images/knowledge-regressions.png`.
 - Cleanup: CLI and API comparison now use one case matching/evaluation path; reformatted the retrieval code and split the web trace view into a reusable result panel. Removed ignored build/test output after verification. No tracked source or fixture was unused.
 - Naming: project branding, preferred CLI, frontend package, API title, exports, macOS target, CI labels, README and screenshots use `ai_eval`. The `ai-eval` CLI alias remains for existing users; Python package tooling normalizes the distribution name to `ai-eval` in `uv.lock`.
+- Follow-up cleanup: removed the duplicate macOS README after moving its build note into the root README; consolidated sync/async runner status handling and verified the async metric error path. `make test` — 49 passed; `make lint` and `make smoke` — passed.
 
 ## Design
 

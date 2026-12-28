@@ -118,4 +118,6 @@ The last command only estimates. Add `--approve` to run up to that budget. Use `
 
 API documentation: http://127.0.0.1:8000/docs. The earlier text-checking API remains available for compatibility, but the main app and CLI use automatic model evaluation. Keep the app on localhost; it has no multi-user sign-in. Avoid sending sensitive data to external providers.
 
+The unsigned macOS companion lists recent runs from the local API. Open `apps/macos/Package.swift` in Xcode or build it with `swift build --package-path apps/macos`. It has not been signed or notarized.
+
 </details>
